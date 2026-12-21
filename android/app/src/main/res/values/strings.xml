@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Darwin Image Flasher</string>
+    <string name="title_activity_main">Darwin Image Flasher</string>
+    <string name="package_name">com.darwin.flasher</string>
+    <string name="custom_url_scheme">com.darwin.flasher</string>
+</resources>

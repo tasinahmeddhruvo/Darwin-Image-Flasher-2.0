@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Standard AOSP Fastboot interface class/subclass/protocol (0xFF / 0x42 / 0x03) -->
+    <usb-device class="255" subclass="66" protocol="3" />
+
+    <!-- Common Android OEM Fastboot/Fastbootd Vendor IDs -->
+    <usb-device vendor-id="6353" />  <!-- 0x18D1 Google / Pixel / AOSP -->
+    <usb-device vendor-id="10007" /> <!-- 0x2717 Xiaomi -->
+    <usb-device vendor-id="10864" /> <!-- 0x2A70 OnePlus -->
+    <usb-device vendor-id="8888" />  <!-- 0x22B8 Motorola -->
+    <usb-device vendor-id="4046" />  <!-- 0x0FCE Sony -->
+    <usb-device vendor-id="11780" /> <!-- 0x2E04 Fairphone -->
+    <usb-device vendor-id="1478" />  <!-- 0x05C6 Qualcomm -->
+    <usb-device vendor-id="3725" />  <!-- 0x0E8D MediaTek -->
+    <usb-device vendor-id="6018" />  <!-- 0x1782 Unisoc -->
+    <usb-device vendor-id="8921" />  <!-- 0x22D9 Oppo / Realme -->
+    <usb-device vendor-id="2821" />  <!-- 0x0B05 Asus -->
+    <usb-device vendor-id="6127" />  <!-- 0x17EF Lenovo -->
+    <usb-device vendor-id="11084" /> <!-- 0x2B4C Nothing -->
+</resources>
