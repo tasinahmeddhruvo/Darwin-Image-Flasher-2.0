@@ -1,12 +1,11 @@
 buildscript {
-    ext.kotlin_version = '2.0.21'
     repositories {
         google()
         mavenCentral()
     }
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.7.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
+        // Aligned with @capacitor/android 9.2.0 (AGP 9 includes built-in Kotlin support)
+        classpath 'com.android.tools.build:gradle:9.4.1'
     }
 }
 
@@ -19,6 +18,6 @@ allprojects {
     }
 }
 
-task clean(type: Delete) {
-    delete rootProject.buildDir
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
 }

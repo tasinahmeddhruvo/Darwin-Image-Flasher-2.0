@@ -20,6 +20,7 @@ jobs:
         with:
           node-version: '22'
           cache: 'npm'
+          cache-dependency-path: package-lock.json
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -30,26 +31,46 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
 
+      - name: Install Android SDK components
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools" || sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Set up JDK 21 for Capacitor 9 Android compilation
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
       - name: Install npm dependencies
-        run: npm ci
+        run: npm ci --legacy-peer-deps
 
       - name: Build web frontend
         run: npm run build
 
       - name: Sync Capacitor Android assets
-        run: npx --yes @capacitor/cli@latest sync android
+        run: npx --yes @capacitor/cli@8.7.1 sync android
+
+      - name: Set up Gradle 9.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.1.0'
 
       - name: Ensure Gradle wrapper is available
         working-directory: android
         run: |
           if [ ! -f gradlew ]; then
-            gradle wrapper --gradle-version 8.9
+            gradle wrapper --gradle-version 9.1.0
           fi
           chmod +x gradlew
 
       - name: Build installable debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        run: ./gradlew :app:assembleDebug --no-daemon
+
+      - name: Verify generated debug APK
+        run: |
+          ls -lh android/app/build/outputs/apk/debug/*.apk
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4
