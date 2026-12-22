@@ -76,12 +76,13 @@ jobs:
           set -eo pipefail
 
           SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "cmdline-tools;latest" "platform-tools" "platforms;android-37"
+          echo "Verifying available Android 17 (API 37.0) SDK packages..."
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --list | grep -E "platform-tools|platforms;android-37|build-tools;37" || true
 
-          # Install matching latest stable build-tools for SDK 37
-          if ! "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;37.0.0"; then
-            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.1.0" || "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.0.0"
-          fi
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" --install \
+            "platform-tools" \
+            "platforms;android-37.0" \
+            "build-tools;37.0.0"
 
       - name: Install npm dependencies
         run: npm ci --legacy-peer-deps
@@ -98,16 +99,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Set up Gradle 9.1
+      - name: Set up Gradle 9.6
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '9.1.0'
+          gradle-version: '9.6.0'
 
       - name: Ensure Gradle wrapper is available
         working-directory: android
         run: |
           if [ ! -f gradlew ]; then
-            gradle wrapper --gradle-version 9.1.0
+            gradle wrapper --gradle-version 9.6.0
           fi
           chmod +x gradlew
 

@@ -19,6 +19,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { AuditView } from './components/AuditView';
+import { CircularProgress } from './components/CircularProgress';
 import { ConfirmFlashDialog } from './components/ConfirmFlashDialog';
 import { DeviceInfoView } from './components/DeviceInfoView';
 import { LogsView } from './components/LogsView';
@@ -628,30 +629,36 @@ export default function App() {
         {/* Active Transfer Progress */}
         {progress && (
           <section className="rounded-2xl bg-white dark:bg-[#161C24] border border-slate-200 dark:border-slate-800 p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 capitalize">
-                  {progress.phase}: {progress.detail}
-                </div>
-                <div className="mt-0.5 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
-                  {formatBytes(progress.bytesSent)}
-                  {progress.totalBytes > 0 ? ` / ${formatBytes(progress.totalBytes)} (${pct}%)` : ''}
-                  {progress.bytesPerSec > 0 ? ` · ${formatSpeed(progress.bytesPerSec)}` : ''}
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0 flex-1">
+                <CircularProgress
+                  percent={pct}
+                  label={`${progress.phase} progress`}
+                />
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 capitalize truncate">
+                    {progress.phase}: {progress.detail}
+                  </div>
+                  <div className="mt-1 text-xs font-mono text-slate-500 dark:text-slate-400 tabular-nums">
+                    {formatBytes(progress.bytesSent)}
+                    {progress.totalBytes > 0 ? ` / ${formatBytes(progress.totalBytes)}` : ''}
+                    {progress.bytesPerSec > 0 ? ` · ${formatSpeed(progress.bytesPerSec)}` : ''}
+                  </div>
+                  <div className="mt-2.5 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+                    <div
+                      className="h-full w-full bg-[#2553E8] dark:bg-[#4F7CFF] progress-fill transfer-bar-pulse"
+                      style={{ transform: `scaleX(${pct !== null ? pct / 100 : 0.35})` }}
+                    />
+                  </div>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleCancelActive}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-red-300 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 whitespace-nowrap"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-red-300 dark:border-red-900 text-xs font-medium text-red-700 dark:text-red-300 hover:bg-red-50 dark:hover:bg-red-950/30 whitespace-nowrap shrink-0"
               >
                 Cancel Transfer
               </button>
-            </div>
-            <div className="mt-3 h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
-              <div
-                className="h-full w-full bg-[#2553E8] dark:bg-[#4F7CFF] progress-fill"
-                style={{ transform: `scaleX(${pct !== null ? pct / 100 : 0.35})` }}
-              />
             </div>
           </section>
         )}

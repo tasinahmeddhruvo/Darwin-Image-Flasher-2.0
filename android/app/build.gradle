@@ -2,7 +2,11 @@ apply plugin: 'com.android.application'
 
 android {
     namespace = "com.darwin.flasher"
-    compileSdk = rootProject.ext.compileSdkVersion
+    compileSdk {
+        version = release(rootProject.ext.compileSdkVersion) {
+            it.minorApiLevel = rootProject.ext.compileSdkMinorVersion
+        }
+    }
 
     defaultConfig {
         applicationId "com.darwin.flasher"
