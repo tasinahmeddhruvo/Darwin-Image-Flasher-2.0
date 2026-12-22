@@ -37,8 +37,6 @@ jobs:
       - name: Accept all Android SDK licenses automatically
         shell: bash
         run: |
-          set -o pipefail
-
           SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
           if [ ! -d "$SDK_ROOT" ]; then
             echo "ERROR: Android SDK directory not found at $SDK_ROOT" >&2
@@ -57,15 +55,19 @@ jobs:
             exit 1
           fi
 
-          # Accept all licenses non-interactively; allow exit 141 (SIGPIPE from yes) while failing on real errors
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || {
-            status=$?
-            if [ "$status" -ne 141 ]; then
-              echo "ERROR: sdkmanager --licenses failed with exit code $status" >&2
-              exit "$status"
-            fi
-          }
+          set +e
+          set +o pipefail
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
+          sdk_status=${PIPESTATUS[1]}
+          set -e
+          set -o pipefail
 
+          if [ "$sdk_status" -ne 0 ]; then
+            echo "Android SDK license acceptance failed."
+            exit "$sdk_status"
+          fi
+
+          echo "All Android SDK licenses accepted successfully."
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
 
       - name: Install required Android SDK packages
