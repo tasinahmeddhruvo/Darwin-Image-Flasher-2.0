@@ -29,27 +29,72 @@ jobs:
           java-version: '17'
 
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK components
-        run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0" "platform-tools" || sdkmanager "platforms;android-36" "build-tools;36.0.0" "platform-tools"
-
-      - name: Set up JDK 21 for Capacitor 9 Android compilation
-        uses: actions/setup-java@v4
+        uses: android-actions/setup-android@v4
         with:
-          distribution: 'temurin'
-          java-version: '21'
+          packages: ''
+          accept-android-sdk-licenses: 'true'
+
+      - name: Accept all Android SDK licenses automatically
+        shell: bash
+        run: |
+          set -o pipefail
+
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          if [ ! -d "$SDK_ROOT" ]; then
+            echo "ERROR: Android SDK directory not found at $SDK_ROOT" >&2
+            exit 1
+          fi
+
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+
+          if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+            echo "ERROR: sdkmanager not found at $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" >&2
+            exit 1
+          fi
+
+          # Accept all licenses non-interactively; allow exit 141 (SIGPIPE from yes) while failing on real errors
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || {
+            status=$?
+            if [ "$status" -ne 141 ]; then
+              echo "ERROR: sdkmanager --licenses failed with exit code $status" >&2
+              exit "$status"
+            fi
+          }
+
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --version
+
+      - name: Install required Android SDK packages
+        shell: bash
+        run: |
+          set -eo pipefail
+
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "cmdline-tools;latest" "platform-tools" "platforms;android-37"
+
+          # Install matching latest stable build-tools for SDK 37
+          if ! "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;37.0.0"; then
+            "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.1.0" || "$SDKMANAGER" --sdk_root="$ANDROID_HOME" "build-tools;36.0.0"
+          fi
 
       - name: Install npm dependencies
         run: npm ci --legacy-peer-deps
 
-      - name: Build web frontend
+      - name: Build frontend
         run: npm run build
 
-      - name: Sync Capacitor Android assets
+      - name: Sync Capacitor Android
         run: npx --yes @capacitor/cli@8.7.1 sync android
+
+      - name: Set up JDK 21 for Capacitor 9 compilation
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
 
       - name: Set up Gradle 9.1
         uses: gradle/actions/setup-gradle@v4
@@ -64,15 +109,14 @@ jobs:
           fi
           chmod +x gradlew
 
-      - name: Build installable debug APK
+      - name: Build debug APK
         working-directory: android
         run: ./gradlew :app:assembleDebug --no-daemon
 
       - name: Verify generated debug APK
-        run: |
-          ls -lh android/app/build/outputs/apk/debug/*.apk
+        run: ls -lh android/app/build/outputs/apk/debug/*.apk
 
-      - name: Upload debug APK artifact
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: darwin-image-flasher-debug-apk
